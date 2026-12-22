@@ -3,6 +3,8 @@
 **Turnstile, the Worker proxy hop, rate limiting, validation, and safe output.**
 A working pattern, with its reasoning, in one file: [`FORM-HARDENING.md`](FORM-HARDENING.md).
 
+For anyone putting a public form on Cloudflare.
+
 Five layers, cheapest first, on the one surface every project eventually ships — a box a
 stranger can type into. Each layer is explained with what it catches, what it does not, and
 the trap that cost hours to find.
@@ -72,7 +74,7 @@ proposing a standard. Read it alongside:
   [testing](https://developers.cloudflare.com/turnstile/troubleshooting/testing/),
   for the deterministic sitekeys and secrets section 11 uses
 - Cloudflare Workers — [context and `waitUntil`](https://developers.cloudflare.com/workers/runtime-apis/context/)
-  and [best practices](https://developers.cloudflare.com/workers/best-practices/workers-best-practices/)
+  and [best practices](https://developers.cloudflare.com/workers/best-practices/)
 - Cloudflare — [HTTP headers](https://developers.cloudflare.com/fundamentals/reference/http-headers/),
   for what `CF-Connecting-IP` is and who is entitled to set it
 - OWASP — [Cross-Site Scripting Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html),
@@ -84,6 +86,8 @@ proposing a standard. Read it alongside:
   for what governs an inline style attribute
 - [react-markdown](https://github.com/remarkjs/react-markdown), whose own readme is the
   authority on what `rehype-raw` changes about its security posture
+
+Links and behaviour checked against Cloudflare's documentation on 21 December 2026.
 
 ## Licence
 

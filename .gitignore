@@ -9,3 +9,6 @@ Thumbs.db
 # local artifacts
 *.zip
 *.local.md
+
+# local tool settings
+.claude/settings.local.json
