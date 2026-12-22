@@ -87,7 +87,8 @@ proposing a standard. Read it alongside:
 - [react-markdown](https://github.com/remarkjs/react-markdown), whose own readme is the
   authority on what `rehype-raw` changes about its security posture
 
-Links and behaviour checked against Cloudflare's documentation on 21 December 2026.
+Links and behaviour checked against Cloudflare's documentation on 21 December 2026; token
+reuse and CF-Connecting-IP on Worker subrequests corrected on 21 December 2026.
 
 ## Licence
 

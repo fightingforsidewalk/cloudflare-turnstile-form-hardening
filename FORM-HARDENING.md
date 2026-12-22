@@ -371,9 +371,14 @@ catch {
 }
 ```
 
-Challenge tokens are single-use. A retry that re-sends the same token fails verification
-100% of the time, and the user sees a form that has decided to reject them forever.
-Incrementing a counter that feeds `resetKey` forces a fresh solve.
+Challenge tokens are meant to be used once. A retry that re-sends the same token is supposed
+to fail verification, and usually does — and then the user sees a form that has decided to
+reject them forever. But Cloudflare's reuse detection is eventually consistent: it aims to
+reject at least 99% of repeats arriving five seconds or more after the first success, and
+validations submitted close together may both pass. A quick retry is exactly that close case,
+so a re-sent token is unreliable in both directions: it may be refused, it may slip through,
+and nothing can be built on either. A fresh solve on every retry is the only dependable path.
+Incrementing a counter that feeds `resetKey` forces one.
 
 ---
 
@@ -389,12 +394,30 @@ legitimate users collect 429s they did not earn.
 ### The part that costs a day of debugging
 
 The obvious fix is to set `CF-Connecting-IP` (or `X-Forwarded-For`) on the proxied request.
-**If your API also sits behind the same CDN, this is a no-op.** The CDN owns those headers.
-It overwrites them with the address that actually opened the connection — your proxy —
-before your origin ever sees them. You will read the code, see the header being set, see
-the header arriving with a different value, and lose an afternoon.
+**If your API also sits behind the same CDN, what you set is not what arrives.** The CDN owns
+those headers. For a Worker subrequest, Cloudflare documents three different outcomes for
+`CF-Connecting-IP`, decided by where the request is going:
 
-**The rule:** a header your CDN owns is not a forwarding channel. Use one it does not touch.
+- **Same zone.** The header reflects `x-real-ip`, the client's address — and `x-real-ip` can
+  be altered in the Worker script, which changes the value the origin receives.
+- **Another Cloudflare zone.** The header is set to the Worker client address
+  `2a06:98c0:3600::103`, "for security reasons". Every visitor arrives as that one address.
+- **A destination not proxied by Cloudflare.** The Worker can set or replace the header, so
+  the destination receives whatever value the Worker chose.
+
+Cloudflare also adds a `CF-Worker` header to every Worker subrequest, naming the zone that
+owns the Worker which made it. That tells the origin a Worker was in the path and whose it
+was, not who the visitor was.
+
+You will read the code, see the header being set, see the header arriving with a different
+value, and lose an afternoon. Move the API to another zone, or off the CDN, and the value
+changes again without a line of your code changing.
+
+**The rule:** a header your CDN owns is not a forwarding channel. One that Cloudflare sets or
+rewrites according to where the request is going, and that a Worker can alter within the same
+zone, is not something an origin can trust to mean "the visitor". Use a header the CDN does
+not touch: forward the address under your own name, behind the origin lock described below.
+That holds in all three cases.
 
 ```ts
 // In the proxy — read the CDN-set header (trustworthy: the CDN strips any
@@ -571,14 +594,23 @@ which the fail-closed path already knows how to refuse. Ten seconds is generous 
 pick a number and write it down rather than inheriting one.
 
 **If you retry, retry correctly.** The obvious reaction to a timeout is to try again, and the
-obvious way to do that is wrong here. Challenge tokens are single-use: replay one and the
-vendor answers `timeout-or-duplicate`, which is indistinguishable from an attacker replaying a
-spent token. Cloudflare's siteverify takes an `idempotency_key` — a UUID you generate — so the
+obvious way to do that is wrong here. Challenge tokens are for one use: replay one and the
+vendor is meant to answer `timeout-or-duplicate`, which is indistinguishable from an attacker
+replaying a spent token. Cloudflare's siteverify takes an `idempotency_key` — a UUID you generate — so the
 *validation request* can be retried safely while the token underneath stays single-use. Send
 the same key with the retry and the vendor treats it as the same validation rather than a
-second one. What it does not do is make the token reusable: that is still one token, one
-validation, and a genuine replay still earns `timeout-or-duplicate`. The key makes the
-*call* safe to repeat, not the credential.
+second one. What it does not do is make the token reusable: the rule is still one token, one
+validation, and a genuine replay is still supposed to earn `timeout-or-duplicate`. The key
+makes the *call* safe to repeat, not the credential.
+
+Hold that rule yourself rather than leaning on the vendor to enforce it. Cloudflare documents
+its duplicate check as eventually consistent: the stated objective is to reject at least 99%
+of repeat validations arriving five seconds or more after the first success, and validations
+submitted close together, concurrent or in quick succession, may both succeed before the
+redemption has propagated. So the duplicate rejection is a backstop, not the replay defence.
+What bounds a replayed token inside that window is what bounds everything else here: the
+per-IP limit on the route, and the origin lock that keeps anyone but your own proxies from
+reaching the API at all.
 
 This pattern is not unique to one vendor. Any single-use credential verified over a network
 has the same shape, and the general form is worth carrying: **a retry of a request is not a
