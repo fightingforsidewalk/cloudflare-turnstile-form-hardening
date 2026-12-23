@@ -27,7 +27,7 @@ you end up holding.
 
 ---
 
-## 0. The frame: sanitising at input is the wrong default
+## 0. The frame: sanitizing at input is the wrong default
 
 The instinct, when someone says "make sure nothing malicious gets into the form fields," is
 to write a function that strips dangerous things on the way in. Scan for `<script>`, strip
@@ -36,7 +36,7 @@ HTML tags, escape quotes, reject anything that looks like SQL.
 **Do not do this.** It is the single most common architectural mistake in input handling,
 and it is wrong for three independent reasons.
 
-**A sanitiser at the door is a blocklist.** It has to anticipate every encoding of every
+**A sanitizer at the door is a blocklist.** It has to anticipate every encoding of every
 attack, forever — `<script>`, `<ScRiPt>`, `%3Cscript%3E`, `&lt;script&gt;` double-decoded,
 `<img onerror=>`, `<svg onload=>`, unicode homoglyphs, nested tags that reassemble after a
 naive strip. Every one you miss is stored. Every one you catch, you had to think of first.
@@ -50,7 +50,7 @@ you are following a spec.
 **You destroy the original.** A user named `Peters & Sons <Bakery>` types their real name
 and you store `Peters &amp; Sons &lt;Bakery&gt;`. Now every read has to guess whether it is
 looking at escaped text or literal text, half your surfaces double-escape it, and you can
-never recover what they actually typed. Sanitised storage is lossy storage, and the loss
+never recover what they actually typed. Sanitized storage is lossy storage, and the loss
 lands on honest users while the attacker just finds the encoding you missed.
 
 **So: store what they typed. Escape where it lands.**
@@ -68,9 +68,9 @@ lands on honest users while the attacker just finds the encoding you missed.
 
 There is a narrow exception, and section 3 is entirely about it. You *do* strip control
 characters. You *do* trim and collapse whitespace. You *do* cap length. The test that
-separates this from sanitising:
+separates this from sanitizing:
 
-> **Normalisation must change no meaning that anybody intended.**
+> **Normalization must change no meaning that anybody intended.**
 
 Nobody intends a NUL byte in the middle of their name. Nobody intends three trailing
 spaces. Everybody who types `<` in a company name intends it.
@@ -134,9 +134,9 @@ Write that reasoning down next to the field, because the safety property depends
 about *every current render site* and nothing enforces it. The comment is what tells the
 next person that reaching for `dangerouslySetInnerHTML` here has a cost.
 
-### 2b. Markdown rendered to a public page — the sanitiser is an absence
+### 2b. Markdown rendered to a public page — the sanitizer is an absence
 
-This is the most common place stored XSS gets in to a modern app, and the defence is unusual: it is
+This is the most common place stored XSS gets in to a modern app, and the defense is unusual: it is
 maintained by **what you do not add**.
 
 ```tsx
@@ -172,7 +172,7 @@ maintained by **what you do not add**.
 
 **A safety property held by an absence is fragile in a specific way.** Nothing fails when
 someone adds the plugin. No test goes red. The feature request that causes it will be
-entirely reasonable — "the marketing page needs a centred div" — and the person implementing
+entirely reasonable — "the marketing page needs a centered div" — and the person implementing
 it will not know that one line just turned every stored `<script>` in the database live. So
 the comment has to sit at the call site, and it has to say what adding the plugin costs, not
 merely that it is disallowed.
@@ -182,8 +182,8 @@ merely that it is disallowed.
 but stating it costs nothing and covers the older ones.
 
 **If you genuinely need raw HTML in markdown**, the answer is not "add rehype-raw and hope" —
-it is a real sanitiser (`rehype-sanitize` with an explicit allowlist schema) applied *after*
-the raw plugin, with the allowlist reviewed as a security artefact. That is a much larger
+it is a real sanitizer (`rehype-sanitize` with an explicit allowlist schema) applied *after*
+the raw plugin, with the allowlist reviewed as a security artifact. That is a much larger
 commitment than it looks and it is worth avoiding.
 
 ### 2c. A `<script type="application/ld+json">` block — the one nobody knows about
@@ -259,12 +259,12 @@ Covered in the companion guide, section 8: escape everything, defang URLs on the
 *before* escaping, convert newlines last, fixed recipient, subject from a validated enum.
 The one line worth repeating here is that **defanging is aimed at the human reader, not the
 renderer** — escaping stops the markup executing, defanging stops your own colleague clicking
-a phishing link in what looks like a customer enquiry.
+a phishing link in what looks like a customer inquiry.
 
 ### 2e. SQL — usually nothing to do, and exactly one place to look
 
 If you use a query builder or an ORM, values are bound as parameters and injection is not
-available. The defence is the tool, and there is nothing to add.
+available. The defense is the tool, and there is nothing to add.
 
 The whole of your risk is in two places:
 
@@ -328,7 +328,7 @@ intended base directory. Two layers, never one, and test them with `../../x`, `x
 
 ---
 
-## 3. Normalisation: the narrow set of things you do change
+## 3. Normalization: the narrow set of things you do change
 
 Everything in this section changes the stored bytes. Each one passes the test: *no meaning
 anybody intended is altered.*
@@ -427,10 +427,10 @@ The split that works:
   will tighten it. A sanity bound against a megabyte of text arriving, not the real limit.
 - **The route refuses against the caller's actual entitlement**, with one module owning the
   numbers so the two sides cannot drift.
-- **The rule normalises**, per section 3, rather than rejecting, wherever rejecting would
+- **The rule normalizes**, per section 3, rather than rejecting, wherever rejecting would
   cost the user something disproportionate.
 
-For example, a display name field. The schema caps at 200 (sanity), the normaliser
+For example, a display name field. The schema caps at 200 (sanity), the normalizer
 truncates at 60 (the rule), and the client's `maxLength` is 60 (the courtesy). A 61-character
 name is stored as 60 characters rather than producing a 400 that costs somebody their work,
 and a 200,001-character body is refused at the door before anything allocates.
@@ -447,7 +447,7 @@ An admin surface needs both, and they are not substitutes:
 - **"Are you one of our callers?"** — the origin lock from the companion guide, section 4. A
   shared secret held by your own server-side proxies, failing closed at startup, answering
   404 rather than 403.
-- **"Is this specific request authorised to administer?"** — an admin token or session check
+- **"Is this specific request authorized to administer?"** — an admin token or session check
   on top.
 
 Neither replaces the other. The first stops a stranger reaching the endpoint at all; the
@@ -456,9 +456,9 @@ on failure, because a 403 confirms the endpoint exists and is worth attacking.
 
 ---
 
-## 6. Binary input: re-encoding as sanitisation
+## 6. Binary input: re-encoding as sanitization
 
-Images are the common case and the pattern generalises to any binary format.
+Images are the common case and the pattern generalizes to any binary format.
 
 **Never trust the declared type.** `Content-Type` and the file extension are both
 attacker-supplied. Read the actual format from the bytes.
@@ -505,7 +505,7 @@ because you were going to resize anyway.
 
 **Order matters for metadata.** Most libraries strip EXIF by default — which is what removes
 the photographer's GPS coordinates and timestamp from a phone photo, and is a privacy control
-rather than a size optimisation. But orientation lives in EXIF too, so rotation has to run
+rather than a size optimization. But orientation lives in EXIF too, so rotation has to run
 **first**, baking orientation into the pixels while that metadata still exists. Strip first and
 portrait photos come out sideways.
 
@@ -532,7 +532,7 @@ from a partner feed — is **input**, and it gets the same treatment. It tends t
 validation because it feels like it came from inside the house.
 
 It did not. It came from a model that can be prompted by the very user-submitted text it is
-summarising, or from a vendor whose escaping you have never audited. Two habits:
+summarizing, or from a vendor whose escaping you have never audited. Two habits:
 
 **Validate the proposal before it is stored**, with the same schema discipline as a form body,
 and reject rather than clean — there is a generator you can ask again, which is exactly the
@@ -568,7 +568,7 @@ As in the companion guide — every one of these must be *watched failing*, not 
    and render the public page.** Both must appear as literal text.
 3. **Store a markdown link with a `javascript:` href.** The rendered anchor must not carry it.
 4. **Store a name containing `<`, `&`, a quote and an emoji.** It must round-trip byte-exact
-   and render correctly. This is the test that catches over-sanitising, and it is the one
+   and render correctly. This is the test that catches over-sanitizing, and it is the one
    nobody writes because it does not feel like a security test.
 5. **Store a name of exactly the cap length ending in an emoji.** No half surrogate.
 6. **Submit a name that is only a newline.** Must land as null, not as a one-character
@@ -587,13 +587,13 @@ As in the companion guide — every one of these must be *watched failing*, not 
 
 ## 9. The general forms
 
-**Sanitising at input is a blocklist; escaping at output is a spec.** One asks you to
+**Sanitizing at input is a blocklist; escaping at output is a spec.** One asks you to
 out-think every attacker forever. The other asks you to read a document about a format.
 
 **Store what they typed.** The honest user's ampersand and the attacker's angle bracket are
 the same bytes at rest. Which one is dangerous is decided entirely by where it is rendered.
 
-**Normalisation must change no meaning anybody intended.** That is the whole test for what
+**Normalization must change no meaning anybody intended.** That is the whole test for what
 belongs at input.
 
 **A safety property held by an absence needs a comment at the call site.** Nothing fails when
@@ -606,7 +606,7 @@ forever, including the ones not written yet.
 **Trust level is not the argument.** A smaller attack surface is not a safe one, and the
 victim of an admin-authored stored payload is the public.
 
-**Re-encoding is the strongest sanitisation available**, because the artefact you keep is one
+**Re-encoding is the strongest sanitization available**, because the artifact you keep is one
 you produced. Where you can re-encode instead of inspect, do.
 
 **Truncate rather than reject, where rejecting costs the user more than the limit protects.**
@@ -616,7 +616,7 @@ both, and finding out which one you are missing usually means reading your own d
 
 ---
 
-## Licence
+## License
 
 CC0 1.0, same as the rest of this repository; no attribution required. Offered as a
 description of what worked for one implementation, without any assurance that it will work

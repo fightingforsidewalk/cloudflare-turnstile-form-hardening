@@ -19,12 +19,12 @@ something is live:
 - **The forwarded-IP trap.** A header your CDN owns, overwritten one hop too late, and the
   rate limiter silently stops telling people apart. It looks healthy from every angle except
   the one test that catches it.
-- **Uniform refusal.** Divergent error messages draw a map of your defences and hand it over
+- **Uniform refusal.** Divergent error messages draw a map of your defenses and hand it over
   one probe at a time. Every refusal looks the same, deliberately.
 - **Rate-limit the key the attacker cannot rotate.** Usually not the source IP. Often the
   destination.
 
-Section 14 generalises those three past forms, which is the part worth reading even if you
+Section 14 generalizes those three past forms, which is the part worth reading even if you
 never ship a form again.
 
 ## Where this came from
@@ -42,12 +42,12 @@ escaped at read time. That is [`INPUT-HANDLING.md`](INPUT-HANDLING.md), and it i
 half. A mistake in a passing message affects one message; a mistake in stored content sits
 in the database waiting, and fixing the bug does not fix the rows.
 
-## "Doesn't publishing your defences help attackers?"
+## "Doesn't publishing your defenses help attackers?"
 
 Worth answering rather than assuming away. Every layer here is standard practice, already
 published by the vendors and in the OWASP material. What is not public is the configuration,
 the thresholds and the keys, and none of those are in this document. A pattern whose security
-depends on nobody knowing the pattern is not a defence; it is an accident waiting for its
+depends on nobody knowing the pattern is not a defense; it is an accident waiting for its
 first curious reader.
 
 ## How to read it
@@ -87,10 +87,10 @@ proposing a standard. Read it alongside:
 - [react-markdown](https://github.com/remarkjs/react-markdown), whose own readme is the
   authority on what `rehype-raw` changes about its security posture
 
-Links and behaviour checked against Cloudflare's documentation on 21 December 2026; token
+Links and behavior checked against Cloudflare's documentation on 21 December 2026; token
 reuse and CF-Connecting-IP on Worker subrequests corrected on 21 December 2026.
 
-## Licence
+## License
 
 [CC0 1.0](LICENSE) — public domain, no attribution required, no strings. Take what is useful.
 

@@ -67,8 +67,8 @@ output escaping at the point of rendering. Every layer fails closed. Every refus
 generic answer, so an attacker learns nothing from the difference between them. The
 recipient of the message is fixed in code and never comes from user input.
 
-**The principle underneath all of it:** a defence that cannot be observed failing is not a
-defence. Most of the specific advice in this document exists because some layer was
+**The principle underneath all of it:** a defense that cannot be observed failing is not a
+defense. Most of the specific advice in this document exists because some layer was
 silently not working — running, logging, looking healthy, and not actually distinguishing
 between anybody.
 
@@ -332,7 +332,7 @@ Five details, each doing work:
   real user out of your form permanently. This one bites in production, not in testing.
 - **`readOnly` with `value=""`, and the tradeoff that comes with it.** The real form always
   submits the empty string, and the field is in the payload so its absence is detectable
-  server-side too. The cost is that a bot driving a real browser, honouring ordinary form
+  server-side too. The cost is that a bot driving a real browser, honoring ordinary form
   semantics, will skip a read-only input the same way a person would — so this trades some
   of the trap's reach for immunity to a browser autofilling it and locking a real user out.
   A writable field catches more and asks more of your autofill suppression. Pick knowing
@@ -340,9 +340,9 @@ Five details, each doing work:
 - **Where the hiding rules live is a security decision, not a styling one.** This is the
   detail that is missing from every honeypot write-up we have read, including the first
   version of this one, and we learned it by shipping the bug. The field lives in the markup.
-  If the rules that hide it live in a stylesheet, those are two artefacts on two independent
+  If the rules that hide it live in a stylesheet, those are two artifacts on two independent
   cache schedules, and a returning visitor can get new markup against an old stylesheet. When
-  that happens the honeypot renders as what it actually is: a visible, labelled text input in
+  that happens the honeypot renders as what it actually is: a visible, labeled text input in
   the middle of your contact form. It is not a disclosure and nobody can exploit it, but a
   trap that announces itself has stopped being a trap, and a real user who fills it in is
   silently refused.
@@ -607,7 +607,7 @@ Hold that rule yourself rather than leaning on the vendor to enforce it. Cloudfl
 its duplicate check as eventually consistent: the stated objective is to reject at least 99%
 of repeat validations arriving five seconds or more after the first success, and validations
 submitted close together, concurrent or in quick succession, may both succeed before the
-redemption has propagated. So the duplicate rejection is a backstop, not the replay defence.
+redemption has propagated. So the duplicate rejection is a backstop, not the replay defense.
 What bounds a replayed token inside that window is what bounds everything else here: the
 per-IP limit on the route, and the origin lock that keeps anyone but your own proxies from
 reaching the API at all.
@@ -769,9 +769,9 @@ traffic exhaust the admin's budget, and stop the two from ever being tuned apart
 
 | Surface | Limit | Reasoning |
 |---|---|---|
-| Public contact form | 5/min/IP | Challenge and honeypot are the primary defences; this is friction against volume |
+| Public contact form | 5/min/IP | Challenge and honeypot are the primary defenses; this is friction against volume |
 | Anything that sends email | 3/min/IP | Every accepted request spends money. Billing surface before security surface |
-| Token consumption / verification | 10/min/IP | Tokens are high-entropy; brute force is already infeasible. Defence in depth |
+| Token consumption / verification | 10/min/IP | Tokens are high-entropy; brute force is already infeasible. Defense in depth |
 | Public reads | 60/min/IP | Well above any real visitor, well below scraping |
 | Third-party webhooks | 300/min/IP | **Generous on purpose — see below** |
 
@@ -825,7 +825,7 @@ instances to mean anything).
 
 Write the reason, not a reference to where the reason is kept. A citation in code names
 something safe to publish — a public URL, a standard anyone can look up, or nothing — never
-a repository or vault path, an internal document name, or an organisation you do not name in
+a repository or vault path, an internal document name, or an organization you do not name in
 public. Comments outlive the boundary they were written inside: this one is legible to
 someone who has never seen your issue tracker, which is the test.
 
@@ -945,7 +945,7 @@ Reverse the order and your regex is matching against `&amp;`-mangled text.
 
 **Why defang at all, when escaping already prevents script execution?** Because the threat
 is not script execution in an email client — it is *you*, or a colleague, clicking a
-phishing link in a message that arrived looking like a legitimate customer enquiry. Escaping
+phishing link in a message that arrived looking like a legitimate customer inquiry. Escaping
 makes the content inert to the renderer. Defanging makes it inert to the reader. The form is
 a delivery mechanism for links aimed at your own staff, and that is the actual attack anyone
 runs against a contact form in 2026.
@@ -1023,7 +1023,7 @@ fails the schema all return the identical response: `400 {"error":"Invalid reque
 
 A bot probing your endpoint learns nothing about which layer caught it. It cannot determine
 whether the honeypot exists, whether the challenge is actually verified server-side, or what
-your schema requires. Divergent errors are a map of your defences, drawn by you, handed to
+your schema requires. Divergent errors are a map of your defenses, drawn by you, handed to
 the attacker one request at a time.
 
 This also means **your logs are the only place the distinction lives** — which is correct,
@@ -1165,7 +1165,7 @@ Honest documentation of what this pattern does *not* do is part of the pattern.
   bot-managed front door, session by session". Raising the cost is the goal. *Impossible* is
   not on the menu for public content.
 - **The honeypot catches naive bots only.** A targeted attacker reads your DOM. It is a cheap
-  filter, not a defence.
+  filter, not a defense.
 - **The challenge is a vendor dependency.** If they are down, your form is down — which is
   the deliberate consequence of failing closed, and the right trade.
 
@@ -1175,7 +1175,7 @@ Honest documentation of what this pattern does *not* do is part of the pattern.
 
 Strip out the specifics and these are what remain — they apply well beyond forms.
 
-**A defence that cannot be observed failing is not a defence.** The forwarded-IP bug is the
+**A defense that cannot be observed failing is not a defense.** The forwarded-IP bug is the
 canonical case: the limiter ran, counted, and returned 429s, and had simply stopped
 distinguishing between people. It looked healthy from every angle except the one test nobody
 runs.
@@ -1200,7 +1200,7 @@ it earns looks exactly like an attack.
 **Cheapest check first is a security decision, not a performance one.** Ordering is what
 decides whether a stranger can make you spend money. A free string comparison ahead of a
 paid outbound call means the dumbest traffic costs you nothing; the same checks in the other
-order turn your own defences into the thing being exhausted.
+order turn your own defenses into the thing being exhausted.
 
 **Storing input safely and rendering input safely are different problems, and solving the
 first does not solve the second.** Store what they typed. Escape where it lands, which is a
@@ -1210,10 +1210,10 @@ has lost data and still has to escape on the way out.
 **A header your CDN owns is not a forwarding channel.** More generally: any field an
 intermediary is entitled to rewrite is not a field you can use to carry meaning past it.
 
-**Divergent error messages are a map of your defences.** You draw it and hand it over, one
+**Divergent error messages are a map of your defenses.** You draw it and hand it over, one
 probe at a time.
 
-**A control whose correctness spans two separately cached artefacts is not one control.** It
+**A control whose correctness spans two separately cached artifacts is not one control.** It
 is two, and it is only correct while they agree. Caching makes them disagree on a schedule
 you do not set. Ask of any check: what has to arrive, from where, for this to be true? If the
 answer names more than one thing, either bind them together — a content hash in the URL is
@@ -1228,7 +1228,7 @@ the permission rather than beside the workaround.
 **A citation in code names something safe to publish.** The reasoning beside the code is the
 valuable part and it does not need a filename to work. Cite a public URL, a standard anyone
 can look up, or nothing. Never a repository or vault path, an internal document name, or an
-organisation the code's owner does not name in public. The people most likely to get this
+organization the code's owner does not name in public. The people most likely to get this
 wrong are the ones whose internal filenames are their clients' names.
 
 **Rate-limit the thing the attacker cannot rotate.** IPs are cheap and rotatable. The target
@@ -1243,7 +1243,7 @@ someone else as fact.
 
 ---
 
-## Licence and contributions
+## License and contributions
 
 CC0 1.0: public domain, no attribution required, no strings. Use it, adapt it, ship it, sell
 what you build with it. The warranty disclaimer is not
@@ -1256,4 +1256,4 @@ specific to a topology in a way the text does not say, that is the thing worth r
 *The code is illustrative — read it for the reasoning in the comments, not as a library to
 copy wholesale. There is deliberately no `reference/` folder of extracted files: two copies
 of a security check is exactly the drift this document warns about in section 5, and a repo
-that ignored its own advice would deserve the scepticism.*
+that ignored its own advice would deserve the skepticism.*
